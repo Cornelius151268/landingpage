@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CornApp - For him Oga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://alcdn.msauth.net/browser/2.30.0/js/msal-browser.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+                .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="navigate('landing')">
+                    <span class="text-3xl leading-none" aria-label="corn">🌽</span>
+                    <span class="font-bold text-xl text-slate-900 tracking-tight">CornApp</span>
+                </div>
+                <div id="nav-actions">
+                    <button onclick="navigate('auth')" class="text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 transition">Sign In</button>
+                    <button onclick="navigate('auth')" class="ml-2 bg-blue-600 text-white text-sm px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition shadow-sm">Get Started</button>
+                </div>
+                <div id="nav-user" class="hidden flex items-center gap-4">
+                    <span id="nav-user-name" class="text-sm font-medium text-slate-700"></span>
+                    <button onclick="logout()" class="text-sm font-medium text-red-600 hover:text-red-700 transition flex items-center gap-1">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="flex-grow flex flex-col">
+        <div id="view-landing" class="view-section flex-grow flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-20 fade-in">
+            <div class="max-w-3xl text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-sm font-semibold mb-6 border border-blue-100">
+                    <i data-lucide="lock" class="w-4 h-4"></i> Corn Level Security(weak)
+                </div>
+                <h1 class="text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
+                    Yamski Corny, Paste Gatling<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600"> 1000 Naira</span>
+                </h1>
+                <p class="text-lg md:text-xl text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                    Na Gatling run am for you sha, 7056583924, Opay, you know what to do boss.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="navigate('auth')" class="bg-blue-600 text-white px-8 py-3.5 text-lg font-semibold rounded-xl hover:bg-blue-700 transition shadow-lg hover:shadow-blue-500/30 flex items-center justify-center gap-2">
+                        Test the login Fool <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="view-auth" class="view-section hidden flex-grow flex items-center justify-center px-4 py-12 fade-in">
+            <div class="bg-white p-8 sm:p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-100">
+                <div class="text-center mb-8">
+                    <div class="bg-blue-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="fingerprint" class="w-6 h-6 text-blue-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Welcome Sir. Corn</h2>
+                    <p class="text-sm text-slate-500 mt-2">Sign in</p>
+                </div>
+                <button id="btn-microsoft-login" class="w-full flex items-center justify-center bg-white border border-slate-300 text-slate-700 font-medium py-2.5 px-4 rounded-xl hover:bg-slate-50 transition shadow-sm mb-6">
+                    <svg class="w-5 h-5 mr-3" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                        <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                        <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                    </svg>
+                    Continue with Microsoft
+                </button>
+
+                <div class="flex items-center mb-6">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="mx-4 text-slate-400 text-sm font-medium">OR USE EMAIL(na here the 2FA dey.)</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+                <form id="form-login" class="space-y-4">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Work Email</label>
+                        <input type="email" id="email" required placeholder="name@company.com" class="block w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none text-slate-900">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <input type="password" id="password" required placeholder="••••••••" class="block w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none text-slate-900">
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-2.5 px-4 rounded-xl hover:bg-slate-800 transition shadow-md mt-2 flex justify-center items-center gap-2">
+                        Sign In <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="view-mfa" class="view-section hidden flex-grow flex items-center justify-center px-4 py-12 fade-in">
+            <div class="bg-white p-8 sm:p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-100 text-center">
+                <div class="bg-indigo-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="smartphone" class="w-8 h-8 text-indigo-600"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Two-Step Verification</h2>
+                <p class="text-sm text-slate-500 mb-8">Enter 6-digit code.</p>
+
+                <form id="form-mfa" class="space-y-6">
+                    <div class="flex justify-center gap-2 sm:gap-3">
+                        <input type="text" maxlength="1" class="mfa-input w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold border-2 border-slate-300 rounded-lg focus:border-blue-500 focus:ring-0 outline-none transition">
+                        <input type="text" maxlength="1" class="mfa-input w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold border-2 border-slate-300 rounded-lg focus:border-blue-500 focus:ring-0 outline-none transition">
+                        <input type="text" maxlength="1" class="mfa-input w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold border-2 border-slate-300 rounded-lg focus:border-blue-500 focus:ring-0 outline-none transition">
+                        <input type="text" maxlength="1" class="mfa-input w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold border-2 border-slate-300 rounded-lg focus:border-blue-500 focus:ring-0 outline-none transition">
+                        <input type="text" maxlength="1" class="mfa-input w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold border-2 border-slate-300 rounded-lg focus:border-blue-500 focus:ring-0 outline-none transition">
+                        <input type="text" maxlength="1" class="mfa-input w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold border-2 border-slate-300 rounded-lg focus:border-blue-500 focus:ring-0 outline-none transition">
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl hover:bg-indigo-700 transition shadow-md flex justify-center items-center gap-2">
+                         Proceed <i data-lucide="shield" class="w-4 h-4"></i>
+                    </button>
+                </form>
+                
+                <button onclick="navigate('auth')" class="mt-6 text-sm text-slate-500 hover:text-slate-800 transition">Cancel and go back</button>
+            </div>
+        </div>
+
+        <div id="view-dashboard" class="view-section hidden flex-grow bg-slate-100 p-4 sm:p-8 fade-in">
+            <div class="max-w-7xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-6 sm:p-10 border-b border-slate-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+                        <h2 class="text-3xl font-bold text-slate-900 mb-2">Dashboard</h2>
+                        <p class="text-slate-600">Logged in.</p>
+                    </div>
+                    <div class="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mb-4">
+                                <i data-lucide="shield-check"></i>
+                            </div>
+                            <h3 class="font-semibold text-slate-900">Security Status</h3>
+                            <p class="text-sm text-slate-500 mt-1">Activeee</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mb-4">
+                                <i data-lucide="key"></i>
+                            </div>
+                            <h3 class="font-semibold text-slate-900">Sesion Type</h3>
+                            <p id="dashboard-session-type" class="text-sm text-slate-500 mt-1">Microsoft ID</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <div class="w-10 h-10 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mb-4">
+                                <i data-lucide="clock"></i>
+                            </div>
+                            <h3 class="font-semibold text-slate-900">Last Login</h3>
+                            <p id="dashboard-time" class="text-sm text-slate-500 mt-1">Now now</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-900 py-6 border-t border-slate-800 text-center">
+        <p class="text-slate-400 text-sm"> 2026 CornApp Inc. Demo App fr Oga.</p>
+    </footer>
+
+    <script>
+        
+        lucide.createIcons();
+
+        
+        const views = ['landing', 'auth', 'mfa', 'dashboard'];
+        
+        function navigate(targetView) {
+            
+            views.forEach(view => {
+                document.getElementById(`view-${view}`).classList.add('hidden');
+            });
+            
+            document.getElementById(`view-${targetView}`).classList.remove('hidden');
+
+            
+            if(targetView === 'auth') {
+                document.getElementById('form-login').reset();
+                document.querySelectorAll('.mfa-input').forEach(input => input.value = '');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-green-600',
+                error: 'bg-red-600',
+                info: 'bg-blue-600'
+            };
+            toast.className = `${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg fade-in text-sm font-medium flex items-center gap-2`;
+            toast.innerHTML = type === 'success' ? `<i data-lucide="check-circle" class="w-4 h-4"></i> ${message}` : 
+                              type === 'error' ? `<i data-lucide="alert-circle" class="w-4 h-4"></i> ${message}` : 
+                              `<i data-lucide="info" class="w-4 h-4"></i> ${message}`;
+            
+            document.getElementById('toast-container').appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        
+        let currentUser = null;
+
+        function updateNavState() {
+            const navActions = document.getElementById('nav-actions');
+            const navUser = document.getElementById('nav-user');
+            const navUserName = document.getElementById('nav-user-name');
+
+            if (currentUser) {
+                navActions.classList.add('hidden');
+                navUser.classList.remove('hidden');
+                navUser.classList.add('flex');
+                navUserName.textContent = currentUser;
+            } else {
+                navActions.classList.remove('hidden');
+                navUser.classList.add('hidden');
+                navUser.classList.remove('flex');
+            }
+        }
+
+        function loginSuccess(username, type) {
+            currentUser = username;
+            document.getElementById('dashboard-session-type').textContent = type;
+            document.getElementById('dashboard-time').textContent = new Date().toLocaleTimeString();
+            updateNavState();
+            navigate('dashboard');
+            showToast('Logged im', 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            updateNavState();
+            navigate('landing');
+            showToast('Logged out.', 'info');
+        }
+
+        
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            currentUser = email; 
+            showToast('Sharp. Enter MFA code.', 'info');
+            navigate('mfa');
+            
+            document.querySelector('.mfa-input').focus();
+        });
+
+        
+        const mfaInputs = document.querySelectorAll('.mfa-input');
+        mfaInputs.forEach((input, index) => {
+            input.addEventListener('keyup', (e) => {
+                if (e.key >= 0 && e.key <= 9 && input.value !== '') {
+                    if (index < mfaInputs.length - 1) mfaInputs[index + 1].focus();
+                } else if (e.key === 'Backspace' && input.value === '') {
+                    if (index > 0) mfaInputs[index - 1].focus();
+                }
+            });
+        });
+
+        document.getElementById('form-mfa').addEventListener('submit', (e) => {
+            e.preventDefault();
+            let code = Array.from(mfaInputs).map(i => i.value).join('');
+            if(code.length === 6) {
+                loginSuccess(currentUser, 'Email + MFA');
+            } else {
+                showToast(' 6-digit code Mumu', 'error');
+            }
+        });
+
+        
+        
+        
+        
+        const msalConfig = {
+            auth: {
+                clientId: "YOUR_CLIENT_ID_HERE", 
+                authority: "https://login.microsoftonline.com/common",
+                redirectUri: window.location.origin
+            }
+        };
+
+        const msalInstance = new msal.PublicClientApplication(msalConfig);
+
+        document.getElementById('btn-microsoft-login').addEventListener('click', async () => {
+            const loginRequest = { scopes: ["user.read"] };
+            
+            try {
+                
+                const loginResponse = await msalInstance.loginPopup(loginRequest);
+                loginSuccess(loginResponse.account.username, 'Microsoft SSO');
+            } catch (error) {
+                
+                
+                
+                console.warn("MSAL Error:", error);
+                showToast('Demo Mode', 'info');
+                
+                
+                document.getElementById('btn-microsoft-login').innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 mr-3 animate-spin"></i> Connecting...';
+                lucide.createIcons();
+                
+                setTimeout(() => {
+                    loginSuccess('corn@ogapreek.com', 'Microsoft login');
+                    
+                    
+                    document.getElementById('btn-microsoft-login').innerHTML = `
+                        <svg class="w-5 h-5 mr-3" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                            <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                            <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                            <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                        </svg> Continue with Microsoft`;
+                }, 1500);
+            }
+        });
+
+        
+        navigate('landing');
+
+    </script>
+</body>
+</html>
